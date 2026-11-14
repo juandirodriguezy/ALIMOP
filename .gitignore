@@ -1,0 +1,75 @@
+# ==========================================
+# Dependencias
+# ==========================================
+node_modules/
+*/node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ==========================================
+# Variables de Entorno y Secretos
+# ==========================================
+.env
+.env.local
+.env.*.local
+*.env
+*.env.production
+*.env.development
+!*.env.example
+
+# ==========================================
+# Compilados y Builds
+# ==========================================
+dist/
+dist-ssr/
+build/
+*/dist/
+*/build/
+*.local
+
+# ==========================================
+# Logs y Temporales
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+tmp/
+temp/
+*.tmp
+
+# ==========================================
+# IDEs y Editores de Código
+# ==========================================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Pruebas y Cobertura
+# ==========================================
+coverage/
+*.lcov
+.nyc_output/
+.jest_cache/
+
+# ==========================================
+# Archivos Internos, Contexto y Agentes IA
+# ==========================================
+CONTEXTO_PROYECTO.md
+contexto_proyecto.md
+PROJECT_CONTEXT.md
+project_context.md
+walkthrough.md
+.agents/
+.gemini/
