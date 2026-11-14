@@ -1,0 +1,42 @@
+/* Navbar Styles */
+.search-form {
+    width: 300px;
+}
+
+.input-busqueda {
+    border-radius: 8px;
+}
+
+.btn-busqueda {
+    border-radius: 8px;
+}
+
+.navbar-brand {
+    font-weight: 600;
+}
+
+.dropdown-menu {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #3b5bdb;
+}
+
+.dropdown-item.active {
+    background-color: #3b5bdb;
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        width: 100%;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+
+    .navbar-collapse {
+        margin-top: 15px;
+    }
+}

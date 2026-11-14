@@ -1,0 +1,263 @@
+import { Router } from 'express';
+import { pool } from '../config/database.js';
+import { verificarJWT } from './Auth.api.routes.js';
+import multer from 'multer';
+import imagekit from '../config/imagekit.js';
+
+// Configurar multer en memoria para subir a ImageKit
+const upload = multer({ storage: multer.memoryStorage() });
+
+const router = Router();
+
+// ──────────────────────────────────────────────
+// GET /alimentos — Búsqueda general
+// ──────────────────────────────────────────────
+router.get('/alimentos', async (req, res) => {
+    try {
+        const { q = '' } = req.query;
+
+        // Búsqueda simple por nombre o categoría
+        const result = await pool.query(
+            `SELECT 
+                id_alimento       AS "idAlimento",
+                nombre,
+                tipo_alimento     AS categoria,
+                valor_unidad      AS precio,
+                cantidad,
+                fecha_vencimiento AS "fechaVencimiento",
+                imagen_url        AS "imagenUrl"
+             FROM alimentos
+             WHERE (nombre ILIKE $1 OR tipo_alimento::text ILIKE $2) AND cantidad > 0
+             LIMIT 15`,
+            [`%${q}%`, `%${q}%`]
+        );
+
+        res.json(result.rows);
+
+    } catch (error) {
+        console.error('Error en búsqueda de alimentos:', error);
+        res.status(500).json({ error: 'Error en la búsqueda' });
+    }
+});
+
+// ──────────────────────────────────────────────
+// GET /alimentos/publico/proveedor/:idProveedor — Alimentos de un proveedor (PÚBLICO)
+// ──────────────────────────────────────────────
+router.get('/alimentos/publico/proveedor/:idProveedor', async (req, res) => {
+    try {
+        const { idProveedor } = req.params;
+
+        const result = await pool.query(
+            `SELECT 
+                id_alimento             AS "idAlimento",
+                nombre,
+                tipo_alimento           AS "tipoAlimento",
+                fecha_vencimiento       AS "fechaVencimiento",
+                fecha_produccion        AS "fechaProduccion",
+                valor_unidad            AS "valorUnidad",
+                cantidad,
+                clase,
+                nivel,
+                manipulacion,
+                conservacion,
+                id_proveedor,
+                imagen_url              AS "imagenUrl"
+             FROM alimentos
+             WHERE id_proveedor = $1 AND cantidad > 0`,
+            [idProveedor]
+        );
+
+        return res.json({ success: true, alimentos: result.rows });
+
+    } catch (error) {
+        console.error('Error obteniendo alimentos públicos del proveedor:', error);
+        res.status(500).json({ message: 'Error en el servidor' });
+    }
+});
+
+// ──────────────────────────────────────────────
+// GET /proveedor/:idProveedor — Alimentos de un proveedor (PRIVADO)
+// ──────────────────────────────────────────────
+router.get('/proveedor/:idProveedor', verificarJWT, async (req, res) => {
+    try {
+        const { idProveedor } = req.params;
+
+        if (parseInt(req.user.id) !== parseInt(idProveedor)) {
+            return res.status(403).json({ message: 'No autorizado' });
+        }
+
+        const result = await pool.query(
+            `SELECT 
+                id_alimento             AS "idAlimento",
+                nombre,
+                tipo_alimento           AS "tipoAlimento",
+                fecha_vencimiento       AS "fechaVencimiento",
+                fecha_produccion        AS "fechaProduccion",
+                valor_unidad            AS "valorUnidad",
+                cantidad,
+                clase,
+                nivel,
+                manipulacion,
+                conservacion,
+                imagen_url              AS "imagenUrl"
+             FROM alimentos
+             WHERE id_proveedor = $1`,
+            [idProveedor]
+        );
+
+        return res.json({ success: true, alimentos: result.rows });
+
+    } catch (error) {
+        console.error('Error obteniendo alimentos del proveedor:', error);
+        res.status(500).json({ message: 'Error en el servidor' });
+    }
+});
+
+// ──────────────────────────────────────────────
+// POST /alimentos — Crear un nuevo alimento
+// ──────────────────────────────────────────────
+router.post('/alimentos', verificarJWT, upload.single('imagen'), async (req, res) => {
+    try {
+        const {
+            nombre,
+            tipoAlimento,
+            valorUnidad,
+            cantidad,
+            idProveedor,
+            fechaProduccion,
+            fechaVencimiento,
+            clase,
+            nivel,
+            manipulacion,
+            conservacion
+        } = req.body;
+
+        if (req.user.tipo !== 'Proveedor') {
+            return res.status(403).json({ message: 'Solo los proveedores pueden agregar alimentos' });
+        }
+
+        if (parseInt(req.user.id) !== parseInt(idProveedor)) {
+            return res.status(403).json({ message: 'No autorizado' });
+        }
+
+        // Subir imagen a ImageKit si existe
+        let imagenUrl = null;
+        if (req.file) {
+            try {
+                const result = await imagekit.upload({
+                    file: req.file.buffer, // upload en memoria
+                    fileName: `alimento_${Date.now()}_${req.file.originalname}`,
+                    folder: '/alimop_productos' // Opcional
+                });
+                imagenUrl = result.url;
+            } catch (uploadError) {
+                console.warn("⚠️ Advertencia: No se pudo subir la imagen a ImageKit. Se continuará guardando el producto sin imagen.", uploadError.message);
+                imagenUrl = null; // Fallback
+            }
+        }
+
+        const insertResult = await pool.query(
+            `INSERT INTO alimentos 
+                (nombre, tipo_alimento, valor_unidad, cantidad, fecha_produccion, fecha_vencimiento, id_proveedor, clase, nivel, manipulacion, conservacion, imagen_url)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+             RETURNING id_alimento`,
+            [
+                nombre,
+                tipoAlimento,
+                valorUnidad,
+                cantidad,
+                fechaProduccion || null,
+                fechaVencimiento || null,
+                idProveedor,
+                clase || null,
+                nivel || null,
+                manipulacion || null,
+                conservacion || null,
+                imagenUrl
+            ]
+        );
+
+        const idAlimento = insertResult.rows[0].id_alimento;
+
+        return res.status(201).json({
+            success: true,
+            message: 'Alimento creado exitosamente',
+            idAlimento,
+            imagenUrl
+        });
+
+    } catch (error) {
+        console.error('Error creando alimento:', error);
+        res.status(500).json({ message: 'Error en el servidor' });
+    }
+});
+
+// ──────────────────────────────────────────────
+// PATCH /alimentos/:idAlimento — Actualizar cantidad
+// ──────────────────────────────────────────────
+router.patch('/alimentos/:idAlimento', verificarJWT, async (req, res) => {
+    try {
+        const { idAlimento } = req.params;
+        const { cantidad } = req.body;
+
+        if (cantidad === undefined || cantidad === null) {
+            return res.status(400).json({ message: 'El campo cantidad es requerido' });
+        }
+
+        const alimentoResult = await pool.query(
+            'SELECT id_proveedor FROM alimentos WHERE id_alimento = $1',
+            [idAlimento]
+        );
+
+        if (alimentoResult.rows.length === 0) {
+            return res.status(404).json({ message: 'Alimento no encontrado' });
+        }
+
+        if (parseInt(alimentoResult.rows[0].id_proveedor) !== parseInt(req.user.id)) {
+            return res.status(403).json({ message: 'No autorizado: este alimento no te pertenece' });
+        }
+
+        await pool.query(
+            'UPDATE alimentos SET cantidad = $1 WHERE id_alimento = $2',
+            [cantidad, idAlimento]
+        );
+
+        return res.json({ success: true, message: 'Cantidad actualizada exitosamente' });
+
+    } catch (error) {
+        console.error('Error actualizando cantidad:', error);
+        res.status(500).json({ message: 'Error en el servidor' });
+    }
+});
+
+// ──────────────────────────────────────────────
+// DELETE /alimentos/:idAlimento — Eliminar alimento
+// ──────────────────────────────────────────────
+router.delete('/alimentos/:idAlimento', verificarJWT, async (req, res) => {
+    try {
+        const { idAlimento } = req.params;
+
+        const alimentoResult = await pool.query(
+            'SELECT id_proveedor FROM alimentos WHERE id_alimento = $1',
+            [idAlimento]
+        );
+
+        if (alimentoResult.rows.length === 0) {
+            return res.status(404).json({ message: 'Alimento no encontrado' });
+        }
+
+        if (parseInt(alimentoResult.rows[0].id_proveedor) !== parseInt(req.user.id)) {
+            return res.status(403).json({ message: 'No autorizado: este alimento no te pertenece' });
+        }
+
+        await pool.query('DELETE FROM alimentos WHERE id_alimento = $1', [idAlimento]);
+
+        return res.json({ success: true, message: 'Alimento eliminado exitosamente' });
+
+    } catch (error) {
+        console.error('Error eliminando alimento:', error);
+        res.status(500).json({ message: 'Error en el servidor' });
+    }
+});
+
+export default router;

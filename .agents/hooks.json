@@ -1,0 +1,19 @@
+{
+  "tools": {
+    "default_api:run_command": {
+      "pre": [
+        "node .agents/scripts/safety-gate.js"
+      ]
+    },
+    "default_api:write_to_file": {
+      "post": [
+        "node .agents/scripts/auto-format.js"
+      ]
+    },
+    "default_api:replace_file_content": {
+      "post": [
+        "node .agents/scripts/auto-format.js"
+      ]
+    }
+  }
+}

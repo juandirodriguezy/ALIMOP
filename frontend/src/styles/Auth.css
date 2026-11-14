@@ -1,0 +1,183 @@
+/* Animaciones para formularios de Auth */
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-container {
+    animation: fadeIn 0.5s ease-in;
+}
+
+.auth-card {
+    animation: slideInDown 0.6s ease-out;
+    background: #f5f7fa !important;
+    border: none !important;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+.auth-card .card-body {
+    background: #f5f7fa !important;
+}
+
+.auth-title {
+    animation: slideInDown 0.7s ease-out;
+    color: #2c3e50 !important;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
+    animation: slideInDown 0.8s ease-out;
+    color: #7f8c8d !important;
+    margin-bottom: 1.5rem;
+}
+
+.auth-form-group {
+    animation: slideInUp 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.auth-form-group:nth-child(1) { animation-delay: 0.1s; }
+.auth-form-group:nth-child(2) { animation-delay: 0.2s; }
+.auth-form-group:nth-child(3) { animation-delay: 0.3s; }
+.auth-form-group:nth-child(4) { animation-delay: 0.4s; }
+
+.auth-form-group label {
+    color: #34495e;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+.auth-form-group .form-control {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.auth-form-group .form-control:focus {
+    border-color: #4162BE;
+    box-shadow: 0 0 0 0.2rem rgba(65, 98, 190, 0.15);
+}
+
+.auth-submit-btn {
+    animation: slideInUp 0.5s ease-out 0.5s both;
+    background: #4162BE;
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.auth-submit-btn:hover {
+    background: #2e4398;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(65, 98, 190, 0.3);
+}
+
+.auth-submit-btn:active {
+    transform: translateY(0);
+}
+
+.auth-footer-link {
+    animation: slideInUp 0.5s ease-out 0.6s both;
+    text-align: center;
+    color: #7f8c8d;
+    font-size: 0.95rem;
+}
+
+.auth-footer-link a {
+    color: #4162BE;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.auth-footer-link a:hover {
+    color: #2e4398;
+    text-decoration: underline;
+}
+
+.password-toggle-btn {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-left: none;
+    color: #34495e;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.password-toggle-btn:hover {
+    background: #f8f9fa;
+    border-color: #4162BE;
+    color: #4162BE;
+}
+
+.password-toggle-btn:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: #4162BE;
+    color: #4162BE;
+}
+
+.password-toggle-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.alert-animation {
+    animation: slideInDown 0.4s ease-out;
+}
+
+.auth-footer {
+    background: #2c3e50;
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+    animation: slideInUp 0.6s ease-out 0.7s both;
+}
+
+.auth-footer h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.auth-footer p {
+    font-size: 0.85rem;
+    margin: 0;
+    color: #bdc3c7;
+}
