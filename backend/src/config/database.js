@@ -16,15 +16,17 @@ const pool = new Pool({
     connectionTimeoutMillis: 2000,
 });
 
-// Verificar conexión al iniciar
-pool.connect((err, client, release) => {
-    if (err) {
-        console.error('❌ Error conectando a PostgreSQL:', err.message);
-    } else {
-        console.log('✅ Conectado a PostgreSQL correctamente');
-        release();
-    }
-});
+// Verificar conexión al iniciar (solo en desarrollo y producción, no en tests)
+if (process.env.NODE_ENV !== 'test') {
+    pool.connect((err, client, release) => {
+        if (err) {
+            console.error('❌ Error conectando a PostgreSQL:', err.message);
+        } else {
+            console.log('✅ Conectado a PostgreSQL correctamente');
+            release();
+        }
+    });
+}
 
 // Wrapper para mantener compatibilidad con la sintaxis pool.query()
 export { pool };
