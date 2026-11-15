@@ -231,6 +231,96 @@ router.patch('/alimentos/:idAlimento', verificarJWT, async (req, res) => {
 });
 
 // ──────────────────────────────────────────────
+// PUT /alimentos/:idAlimento — Actualizar alimento completo
+// ──────────────────────────────────────────────
+router.put('/alimentos/:idAlimento', verificarJWT, upload.single('imagen'), async (req, res) => {
+    try {
+        const { idAlimento } = req.params;
+        const {
+            nombre,
+            tipoAlimento,
+            valorUnidad,
+            cantidad,
+            fechaProduccion,
+            fechaVencimiento,
+            clase,
+            nivel,
+            manipulacion,
+            conservacion
+        } = req.body;
+
+        const alimentoResult = await pool.query(
+            'SELECT id_proveedor, imagen_url FROM alimentos WHERE id_alimento = $1',
+            [idAlimento]
+        );
+
+        if (alimentoResult.rows.length === 0) {
+            return res.status(404).json({ message: 'Alimento no encontrado' });
+        }
+
+        if (parseInt(alimentoResult.rows[0].id_proveedor) !== parseInt(req.user.id)) {
+            return res.status(403).json({ message: 'No autorizado: este alimento no te pertenece' });
+        }
+
+        // Subir nueva imagen si se envió una
+        let imagenUrl = alimentoResult.rows[0].imagen_url;
+        if (req.file) {
+            try {
+                const result = await imagekit.upload({
+                    file: req.file.buffer,
+                    fileName: `alimento_${Date.now()}_${req.file.originalname}`,
+                    folder: '/alimop_productos'
+                });
+                imagenUrl = result.url;
+            } catch (uploadError) {
+                console.warn("⚠️ Advertencia: No se pudo subir la nueva imagen a ImageKit.", uploadError.message);
+            }
+        }
+
+        const updateResult = await pool.query(
+            `UPDATE alimentos 
+             SET nombre = COALESCE($1, nombre),
+                 tipo_alimento = COALESCE($2, tipo_alimento),
+                 valor_unidad = COALESCE($3, valor_unidad),
+                 cantidad = COALESCE($4, cantidad),
+                 fecha_produccion = COALESCE($5, fecha_produccion),
+                 fecha_vencimiento = COALESCE($6, fecha_vencimiento),
+                 clase = COALESCE($7, clase),
+                 nivel = COALESCE($8, nivel),
+                 manipulacion = COALESCE($9, manipulacion),
+                 conservacion = COALESCE($10, conservacion),
+                 imagen_url = $11
+             WHERE id_alimento = $12
+             RETURNING id_alimento AS "idAlimento", nombre, tipo_alimento AS "tipoAlimento", valor_unidad AS "valorUnidad", cantidad, fecha_produccion AS "fechaProduccion", fecha_vencimiento AS "fechaVencimiento", clase, nivel, manipulacion, conservacion, imagen_url AS "imagenUrl"`,
+            [
+                nombre || null,
+                tipoAlimento || null,
+                valorUnidad !== undefined && valorUnidad !== '' ? valorUnidad : null,
+                cantidad !== undefined && cantidad !== '' ? cantidad : null,
+                fechaProduccion || null,
+                fechaVencimiento || null,
+                clase || null,
+                nivel || null,
+                manipulacion || null,
+                conservacion || null,
+                imagenUrl,
+                idAlimento
+            ]
+        );
+
+        return res.json({
+            success: true,
+            message: 'Alimento actualizado exitosamente',
+            alimento: updateResult.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Error actualizando alimento:', error);
+        res.status(500).json({ message: 'Error en el servidor' });
+    }
+});
+
+// ──────────────────────────────────────────────
 // DELETE /alimentos/:idAlimento — Eliminar alimento
 // ──────────────────────────────────────────────
 router.delete('/alimentos/:idAlimento', verificarJWT, async (req, res) => {

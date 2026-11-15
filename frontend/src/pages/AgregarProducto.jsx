@@ -2,12 +2,15 @@ import { useContext, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import NavbarProveedor from '../components/Navbar/NavbarProveedor';
 import { AuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import api from '../services/api';
 import '../styles/ProviderPanel.css';
 
 export default function AgregarProducto() {
     const { user } = useContext(AuthContext);
     const { id } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [formData, setFormData] = useState({
         nombre: '',
         tipoAlimento: '',
@@ -59,25 +62,18 @@ export default function AgregarProducto() {
                 dataForm.append('imagen', formData.imagen);
             }
 
-            const response = await fetch('http://localhost:8080/api/alimentos', {
-                method: 'POST',
-                headers: {
-                    // Fetch establece el Content-Type adecuado con el boundary para FormData automáticamente
-                    'Authorization': `Bearer ${token}`
-                },
-                body: dataForm
+            await api.post('/api/alimentos', dataForm, {
+                headers: { 'Content-Type': 'multipart/form-data' }
             });
 
-            if (!response.ok) {
-                const resData = await response.json().catch(() => ({}));
-                throw new Error(resData.message || 'Error al agregar producto');
-            }
-
             // Éxito
+            showToast('¡Producto agregado exitosamente!', 'success');
             navigate(`/misProductos/${id}`);
         } catch (err) {
             console.error(err);
-            setError(err.message || 'Ocurrió un error al intentar guardar el producto.');
+            const msg = err.response?.data?.message || err.message || 'Ocurrió un error al intentar guardar el producto.';
+            setError(msg);
+            showToast(msg, 'danger');
         } finally {
             setEnviando(false);
         }

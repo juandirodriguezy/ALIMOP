@@ -2,11 +2,14 @@ import { useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import NavbarProveedor from '../components/Navbar/NavbarProveedor';
 import { AuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import api from '../services/api';
 import '../styles/ProviderPanel.css';
 
 export default function Reabastecer() {
     const { user } = useContext(AuthContext);
     const { id } = useParams();
+    const { showToast } = useToast();
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [actualizaciones, setActualizaciones] = useState({});
@@ -14,25 +17,18 @@ export default function Reabastecer() {
     useEffect(() => {
         const fetchProductos = async () => {
             try {
-                const token = localStorage.getItem('token');
-                const response = await fetch(`http://localhost:8080/api/alimentos/proveedor/${id}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-
-                if (!response.ok) throw new Error('Error fetching productos');
-                const data = await response.json();
-                setProductos(data.alimentos || []);
+                const response = await api.get(`/api/alimentos/proveedor/${id}`);
+                setProductos(response.data.alimentos || []);
             } catch (err) {
                 console.error('Error:', err);
+                showToast('Error al cargar productos', 'danger');
             } finally {
                 setCargando(false);
             }
         };
 
         if (id) fetchProductos();
-    }, [id]);
+    }, [id, showToast]);
 
     if (!user || user.tipo !== 'Proveedor') {
         return <div className="text-center mt-5">No autorizado</div>;
@@ -50,20 +46,14 @@ export default function Reabastecer() {
         if (!cantidad) return;
 
         try {
-            const token = localStorage.getItem('token');
-            await fetch(`http://localhost:8080/api/alimentos/${idAlimento}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ cantidad })
-            });
+            await api.patch(`/api/alimentos/${idAlimento}`, { cantidad });
 
-            alert('Stock actualizado');
+            showToast('¡Stock actualizado correctamente!', 'success');
+            setProductos(prev => prev.map(p => p.idAlimento === idAlimento ? { ...p, cantidad: parseInt(cantidad) } : p));
             setActualizaciones(prev => ({...prev, [idAlimento]: ''}));
         } catch (err) {
-            alert('Error al actualizar');
+            const msg = err.response?.data?.message || 'Error al actualizar el stock';
+            showToast(msg, 'danger');
         }
     };
 

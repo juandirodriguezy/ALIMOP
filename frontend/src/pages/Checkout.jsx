@@ -3,13 +3,16 @@ import { Container, Row, Col, Card, Button, Form } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import NavbarCliente from '../components/Navbar/NavbarCliente';
 import NavbarPublico from '../components/Navbar/NavbarPublico';
+import api from '../services/api';
 
 export default function Checkout() {
     const { cart, cartTotal, clearCart } = useContext(CartContext);
     const { isLoggedIn, user } = useContext(AuthContext);
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [cargando, setCargando] = useState(false);
 
     // Estado del formulario
@@ -30,25 +33,17 @@ export default function Checkout() {
         setCargando(true);
         
         try {
-            // Importar api si no est importado, aqu usaremos fetch localmente o el custom api
-            const response = await fetch('http://localhost:8080/api/pedidos/checkout', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': localStorage.getItem('token') || ''
-                },
-                body: JSON.stringify({
-                    cart: cart,
-                    nombre: formData.nombre,
-                    direccion: formData.direccion,
-                    telefono: formData.telefono,
-                    metodoPago: formData.metodoPago,
-                    entidadBancaria: formData.entidadBancaria,
-                    id_cliente: isLoggedIn ? user.id : null
-                })
+            const response = await api.post('/api/pedidos/checkout', {
+                cart: cart,
+                nombre: formData.nombre,
+                direccion: formData.direccion,
+                telefono: formData.telefono,
+                metodoPago: formData.metodoPago,
+                entidadBancaria: formData.entidadBancaria,
+                id_cliente: isLoggedIn ? user.id : null
             });
 
-            const data = await response.json();
+            const data = response.data;
 
             if (data.success) {
                 clearCart();
@@ -56,7 +51,7 @@ export default function Checkout() {
                     // Simular redirección a la pasarela (MercadoPago/Stripe)
                     window.location.href = data.redirectUrl;
                 } else {
-                    alert("¡Pedido realizado con éxito!");
+                    showToast('¡Pedido realizado con éxito!', 'success');
                     if (isLoggedIn && user?.id) {
                         navigate('/misOrdenes/' + user.id);
                     } else {
@@ -64,11 +59,12 @@ export default function Checkout() {
                     }
                 }
             } else {
-                alert(data.message || "Error al procesar el pedido");
+                showToast(data.message || 'Error al procesar el pedido', 'danger');
             }
         } catch (error) {
-            console.error("Error en checkout:", error);
-            alert("Error de conexión al procesar el pago.");
+            console.error('Error en checkout:', error);
+            const msg = error.response?.data?.message || 'Error de conexión al procesar el pago.';
+            showToast(msg, 'danger');
         } finally {
             setCargando(false);
         }

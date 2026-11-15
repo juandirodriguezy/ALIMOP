@@ -2,12 +2,15 @@ import { useContext, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import NavbarProveedor from '../components/Navbar/NavbarProveedor';
 import { AuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import api from '../services/api';
 import '../styles/ProviderPanel.css';
 
 export default function CrearOferta() {
     const { user } = useContext(AuthContext);
     const { id } = useParams();
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [productos, setProductos] = useState([]);
     const [formData, setFormData] = useState({
         idAlimento: '',
@@ -24,16 +27,8 @@ export default function CrearOferta() {
     useEffect(() => {
         const fetchProductos = async () => {
             try {
-                const token = localStorage.getItem('token');
-                const response = await fetch(`http://localhost:8080/api/alimentos/proveedor/${id}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-
-                if (!response.ok) throw new Error('Error fetching productos');
-                const data = await response.json();
-                setProductos(data.alimentos || []);
+                const response = await api.get(`/api/alimentos/proveedor/${id}`);
+                setProductos(response.data.alimentos || []);
             } catch (err) {
                 setError('Error al cargar los productos');
             } finally {
@@ -76,20 +71,13 @@ export default function CrearOferta() {
         setError(null);
 
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch('http://localhost:8080/api/ofertas', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify(formData)
-            });
-
-            if (!response.ok) throw new Error('Error al crear oferta');
+            await api.post('/api/ofertas', formData);
+            showToast('¡Oferta creada exitosamente!', 'success');
             navigate(`/misProductos/${id}`);
         } catch (err) {
-            setError(err.message || 'Error al crear la oferta');
+            const msg = err.response?.data?.message || err.message || 'Error al crear la oferta';
+            setError(msg);
+            showToast(msg, 'danger');
         } finally {
             setEnviando(false);
         }

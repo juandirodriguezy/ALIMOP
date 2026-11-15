@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthContext, AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { ToastProvider } from './context/ToastContext';
 
 // Pages
 import Login from './components/Auth/Login';
@@ -191,9 +192,11 @@ export default function App() {
     return (
         <BrowserRouter>
             <AuthProvider>
-                <CartProvider>
-                    <AppRoutes />
-                </CartProvider>
+                <ToastProvider>
+                    <CartProvider>
+                        <AppRoutes />
+                    </CartProvider>
+                </ToastProvider>
             </AuthProvider>
         </BrowserRouter>
     );
