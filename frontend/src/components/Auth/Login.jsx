@@ -67,7 +67,7 @@ export default function Login() {
                                     )}
 
                                     <Form onSubmit={handleSubmit}>
-                                        <Form.Group className="mb-3 auth-form-group">
+                                        <Form.Group className="mb-3 auth-form-group" controlId="email">
                                             <Form.Label>Correo Electrónico</Form.Label>
                                             <Form.Control
                                                 type="email"
@@ -78,7 +78,7 @@ export default function Login() {
                                             />
                                         </Form.Group>
 
-                                        <Form.Group className="mb-4 auth-form-group">
+                                        <Form.Group className="mb-4 auth-form-group" controlId="password">
                                             <Form.Label>Contraseña</Form.Label>
                                             <div className="input-group">
                                                 <Form.Control

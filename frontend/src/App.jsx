@@ -29,7 +29,7 @@ import Reabastecer from './pages/Reabastecer';
 import Restaurantes from './pages/Restaurantes';
 
 // Protected Route Component
-function ProtectedRoute({ children, requiredRole }) {
+export function ProtectedRoute({ children, requiredRole }) {
     const { isLoggedIn, user, loading } = useContext(AuthContext);
 
     if (loading) {
