@@ -52,11 +52,22 @@ export default function PanelControl() {
                     }
                 });
 
+                // 3. Obtener calificación promedio real de reseñas
+                let calificacionReal = 5;
+                try {
+                    const resResenas = await api.get(`/api/resenas/proveedor/${user.id}`);
+                    if (resResenas.data?.promedio > 0) {
+                        calificacionReal = resResenas.data.promedio;
+                    }
+                } catch {
+                    // Mantener valor por defecto si falla o no tiene reseñas
+                }
+
                 setStats({
                     productosActivos: totalProductos,
                     ingresosMes: ingresos,
                     ordenesPendientes: pendientes,
-                    calificacion: 5 // TODO: Implementar reseñas reales si existe endpoint
+                    calificacion: calificacionReal
                 });
             } catch (error) {
                 console.error("Error obteniendo estadísticas:", error);

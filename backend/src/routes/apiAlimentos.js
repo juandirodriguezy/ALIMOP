@@ -14,24 +14,101 @@ const router = Router();
 // ──────────────────────────────────────────────
 router.get('/alimentos', async (req, res) => {
     try {
-        const { q = '' } = req.query;
+        const {
+            q = '',
+            categoria,
+            clase,
+            minPrecio,
+            maxPrecio,
+            orden,
+            idProveedor,
+            disponible
+        } = req.query;
 
-        // Búsqueda simple por nombre o categoría
-        const result = await pool.query(
-            `SELECT 
-                id_alimento       AS "idAlimento",
-                nombre,
-                tipo_alimento     AS categoria,
-                valor_unidad      AS precio,
-                cantidad,
-                fecha_vencimiento AS "fechaVencimiento",
-                imagen_url        AS "imagenUrl"
-             FROM alimentos
-             WHERE (nombre ILIKE $1 OR tipo_alimento::text ILIKE $2) AND cantidad > 0
-             LIMIT 15`,
-            [`%${q}%`, `%${q}%`]
-        );
+        let queryText = `
+            SELECT 
+                a.id_alimento             AS "idAlimento",
+                a.nombre,
+                a.tipo_alimento           AS categoria,
+                a.valor_unidad            AS precio,
+                a.cantidad,
+                a.fecha_vencimiento       AS "fechaVencimiento",
+                a.fecha_produccion        AS "fechaProduccion",
+                a.clase,
+                a.nivel,
+                a.manipulacion,
+                a.conservacion,
+                a.imagen_url              AS "imagenUrl",
+                a.id_proveedor            AS "idProveedor",
+                p.nombre_establecimiento  AS "nombreEstablecimiento"
+            FROM alimentos a
+            LEFT JOIN proveedor p ON a.id_proveedor = p.id_proveedor
+            WHERE 1=1
+        `;
 
+        const values = [];
+        let paramIdx = 1;
+
+        if (q && q.trim()) {
+            queryText += ` AND (a.nombre ILIKE $${paramIdx} OR a.tipo_alimento::text ILIKE $${paramIdx})`;
+            values.push(`%${q.trim()}%`);
+            paramIdx++;
+        }
+
+        if (categoria && categoria !== 'Todas') {
+            queryText += ` AND a.tipo_alimento::text = $${paramIdx}`;
+            values.push(categoria);
+            paramIdx++;
+        }
+
+        if (clase && clase !== 'Todas') {
+            queryText += ` AND a.clase ILIKE $${paramIdx}`;
+            values.push(clase);
+            paramIdx++;
+        }
+
+        if (minPrecio !== undefined && minPrecio !== '' && !isNaN(Number(minPrecio))) {
+            queryText += ` AND a.valor_unidad >= $${paramIdx}`;
+            values.push(Number(minPrecio));
+            paramIdx++;
+        }
+
+        if (maxPrecio !== undefined && maxPrecio !== '' && !isNaN(Number(maxPrecio))) {
+            queryText += ` AND a.valor_unidad <= $${paramIdx}`;
+            values.push(Number(maxPrecio));
+            paramIdx++;
+        }
+
+        if (idProveedor && !isNaN(Number(idProveedor))) {
+            queryText += ` AND a.id_proveedor = $${paramIdx}`;
+            values.push(Number(idProveedor));
+            paramIdx++;
+        }
+
+        if (disponible !== 'false') {
+            queryText += ` AND a.cantidad > 0`;
+        }
+
+        // Ordenamiento seguro
+        switch (orden) {
+            case 'precio_asc':
+                queryText += ` ORDER BY a.valor_unidad ASC`;
+                break;
+            case 'precio_desc':
+                queryText += ` ORDER BY a.valor_unidad DESC`;
+                break;
+            case 'vencimiento_asc':
+                queryText += ` ORDER BY a.fecha_vencimiento ASC`;
+                break;
+            case 'recientes':
+            default:
+                queryText += ` ORDER BY a.id_alimento DESC`;
+                break;
+        }
+
+        queryText += ` LIMIT 50`;
+
+        const result = await pool.query(queryText, values);
         res.json(result.rows);
 
     } catch (error) {

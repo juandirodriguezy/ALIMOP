@@ -171,10 +171,26 @@ router.get('/cliente/:idCliente', verificarJWT, async (req, res) => {
         }
 
         const result = await pool.query(
-            `SELECT id_factura_venta, fecha, valor_total, estado, metodo_pago, direccion_envio
-             FROM facturaventa 
-             WHERE id_cliente = $1 
-             ORDER BY fecha DESC`,
+            `SELECT 
+                f.id_factura_venta, 
+                f.fecha, 
+                f.valor_total, 
+                f.estado, 
+                f.metodo_pago, 
+                f.direccion_envio,
+                p.id_proveedor          AS "id_proveedor",
+                p.nombre_establecimiento AS "nombre_proveedor"
+             FROM facturaventa f
+             LEFT JOIN LATERAL (
+                 SELECT DISTINCT a.id_proveedor, pr.nombre_establecimiento
+                 FROM detalle_factura df
+                 JOIN alimentos a ON df.id_alimento = a.id_alimento
+                 JOIN proveedor pr ON a.id_proveedor = pr.id_proveedor
+                 WHERE df.id_factura_venta = f.id_factura_venta
+                 LIMIT 1
+             ) p ON true
+             WHERE f.id_cliente = $1 
+             ORDER BY f.fecha DESC`,
             [idCliente]
         );
 

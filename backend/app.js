@@ -7,6 +7,7 @@ import authApiRoutes from './src/routes/Auth.api.routes.js';
 import usuariosApiRoutes from './src/routes/Usuarios.api.routes.js';
 import apiAlimentos from './src/routes/apiAlimentos.js';
 import pedidosApiRoutes from './src/routes/Pedidos.api.routes.js';
+import apiResenas from './src/routes/apiResenas.js';
 
 dotenv.config();
 
@@ -52,6 +53,7 @@ if (process.env.NODE_ENV !== 'test') {
 app.use('/api/auth', authApiRoutes);
 app.use('/api/usuarios', usuariosApiRoutes);
 app.use('/api/pedidos', pedidosApiRoutes);
+app.use('/api/resenas', apiResenas);
 app.use('/api', apiAlimentos);
 
 // Health check

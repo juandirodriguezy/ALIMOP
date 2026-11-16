@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import NavbarProveedor from '../components/Navbar/NavbarProveedor';
 import NavbarCliente from '../components/Navbar/NavbarCliente';
+import ModalCalificar from '../components/Resenas/ModalCalificar';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import { Badge, Button, Form, Spinner } from 'react-bootstrap';
@@ -11,30 +12,36 @@ export default function MisOrdenes() {
     const { user } = useContext(AuthContext);
     const { id } = useParams();
     const [ordenes, setOrdenes] = useState([]);
+    const [modalCalificar, setModalCalificar] = useState({
+        show: false,
+        idProveedor: null,
+        nombreProveedor: '',
+        idFacturaVenta: null
+    });
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
 
     const isProveedor = user?.tipo === 'Proveedor';
 
-    useEffect(() => {
-        const fetchOrdenes = async () => {
-            try {
-                setCargando(true);
-                const endpoint = isProveedor 
-                    ? `/api/pedidos/proveedor/${id}` 
-                    : `/api/pedidos/cliente/${id}`;
-                
-                const response = await api.get(endpoint);
-                setOrdenes(response.data.pedidos || []);
-                setError(null);
-            } catch (err) {
-                console.error('Error fetching orders:', err);
-                setError('No se pudieron cargar las órdenes. Inténtalo más tarde.');
-            } finally {
-                setCargando(false);
-            }
-        };
+    const fetchOrdenes = async () => {
+        try {
+            setCargando(true);
+            const endpoint = isProveedor 
+                ? `/api/pedidos/proveedor/${id}` 
+                : `/api/pedidos/cliente/${id}`;
+            
+            const response = await api.get(endpoint);
+            setOrdenes(response.data.pedidos || []);
+            setError(null);
+        } catch (err) {
+            console.error('Error fetching orders:', err);
+            setError('No se pudieron cargar las órdenes. Inténtalo más tarde.');
+        } finally {
+            setCargando(false);
+        }
+    };
 
+    useEffect(() => {
         if (user && id) {
             fetchOrdenes();
         }
@@ -100,7 +107,7 @@ export default function MisOrdenes() {
                                         <th>Total / Subtotal</th>
                                         <th>Método de Pago</th>
                                         <th>Estado</th>
-                                        {isProveedor && <th>Acción</th>}
+                                        <th>Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -144,7 +151,7 @@ export default function MisOrdenes() {
                                                 </Badge>
                                             </td>
 
-                                            {isProveedor && (
+                                            {isProveedor ? (
                                                 <td>
                                                     <Form.Select 
                                                         size="sm" 
@@ -157,6 +164,26 @@ export default function MisOrdenes() {
                                                         <option value="Enviado">Enviado</option>
                                                         <option value="Pagado y Entregado">Pagado y Entregado</option>
                                                     </Form.Select>
+                                                </td>
+                                            ) : (
+                                                <td>
+                                                    {orden.id_proveedor ? (
+                                                        <Button
+                                                            variant="outline-warning"
+                                                            size="sm"
+                                                            className="rounded-pill px-3 fw-semibold text-dark"
+                                                            onClick={() => setModalCalificar({
+                                                                show: true,
+                                                                idProveedor: orden.id_proveedor,
+                                                                nombreProveedor: orden.nombre_proveedor || 'Restaurante',
+                                                                idFacturaVenta: orden.id_factura_venta
+                                                            })}
+                                                        >
+                                                            ⭐ Calificar
+                                                        </Button>
+                                                    ) : (
+                                                        <span className="text-muted small">-</span>
+                                                    )}
                                                 </td>
                                             )}
                                         </tr>
@@ -171,6 +198,15 @@ export default function MisOrdenes() {
                             ⬅ {isProveedor ? 'Volver al Panel de Control' : 'Volver al Inicio'}
                         </Link>
                     </div>
+
+                    <ModalCalificar
+                        show={modalCalificar.show}
+                        onHide={() => setModalCalificar(prev => ({ ...prev, show: false }))}
+                        idProveedor={modalCalificar.idProveedor}
+                        nombreProveedor={modalCalificar.nombreProveedor}
+                        idFacturaVenta={modalCalificar.idFacturaVenta}
+                        onSuccess={fetchOrdenes}
+                    />
                 </div>
             </main>
         </div>
