@@ -23,11 +23,11 @@ export default function PanelControl() {
 
             try {
                 // 1. Obtener cantidad de productos
-                const resProductos = await api.get(`/alimentos/proveedor/${user.id}`);
-                const totalProductos = resProductos.data.length || 0;
+                const resProductos = await api.get(`/api/proveedor/${user.id}`);
+                const totalProductos = resProductos.data.alimentos?.length || (Array.isArray(resProductos.data) ? resProductos.data.length : 0);
 
                 // 2. Obtener órdenes para calcular ingresos y órdenes pendientes
-                const resOrdenes = await api.get(`/pedidos/proveedor/${user.id}`);
+                const resOrdenes = await api.get(`/api/pedidos/proveedor/${user.id}`);
                 const ordenes = resOrdenes.data.pedidos || [];
                 
                 let ingresos = 0;

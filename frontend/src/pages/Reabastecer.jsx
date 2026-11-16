@@ -128,8 +128,8 @@ export default function Reabastecer() {
                     )}
 
                     <div style={{marginTop: '2rem'}}>
-                        <Link to={`/inicioProveedor/${id}`} className="btn btn-outline-secondary">
-                            ← Volver al Panel
+                        <Link to={`/panel-control/${id}`} className="btn btn-outline-secondary">
+                            ← Volver al Panel de Control
                         </Link>
                     </div>
                 </div>

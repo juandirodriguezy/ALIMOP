@@ -13,7 +13,7 @@ export default function NavbarCliente({ user }) {
 
     const handleLogout = () => {
         logout();
-        navigate('/home');
+        navigate('/login');
     };
 
     const handleSearch = (e) => {
@@ -54,7 +54,7 @@ export default function NavbarCliente({ user }) {
 
                     <Nav className="ms-auto">
                         <Nav.Link as={Link} to={`/inicio/${user?.id}`} className="px-3 py-2">Inicio</Nav.Link>
-                        <Nav.Link as={Link} to="/Restaurantes" className="px-3 py-2">Restaurantes</Nav.Link>
+                        <Nav.Link as={Link} to="/restaurantes" className="px-3 py-2">Restaurantes</Nav.Link>
                         <Nav.Link as={Link} to={`/notificaciones/${user?.id}`} className="px-3 py-2">Notificaciones</Nav.Link>
                         <Nav.Link as={Link} to="/carrito" className="px-3 py-2 position-relative">
                             Carrito

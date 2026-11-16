@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { AuthContext, AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
@@ -47,6 +47,12 @@ function ProtectedRoute({ children, requiredRole }) {
     return children;
 }
 
+// Redirección de compatibilidad para la ruta anterior del proveedor
+function RedirectToPanelControl() {
+    const { id } = useParams();
+    return <Navigate to={`/panel-control/${id}`} replace />;
+}
+
 function AppRoutes() {
     return (
         <Routes>
@@ -54,10 +60,12 @@ function AppRoutes() {
             <Route path="/" element={<Inicio />} />
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/inicio/:id" element={<Inicio />} />
+            <Route path="/home" element={<Navigate to="/inicio" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registroCliente" element={<RegistroCliente />} />
             <Route path="/registroProveedor" element={<RegistroProveedor />} />
             <Route path="/Restaurantes" element={<Restaurantes />} />
+            <Route path="/restaurantes" element={<Restaurantes />} />
             <Route path="/detalleProveedor/:id" element={<DetalleProveedor />} />
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/checkout" element={<Checkout />} />
@@ -111,12 +119,17 @@ function AppRoutes() {
 
             {/* Protected Routes - Proveedor */}
             <Route 
-                path="/inicioProveedor/:id" 
+                path="/panel-control/:id" 
                 element={
                     <ProtectedRoute requiredRole="Proveedor">
                         <PanelControl />
                     </ProtectedRoute>
                 } 
+            />
+
+            <Route 
+                path="/inicioProveedor/:id" 
+                element={<RedirectToPanelControl />} 
             />
 
             <Route 

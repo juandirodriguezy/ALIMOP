@@ -11,7 +11,7 @@ export default function NavbarProveedor({ user }) {
 
     const handleLogout = () => {
         logout();
-        navigate('/home');
+        navigate('/login');
     };
 
     const handleSearch = (e) => {
@@ -52,7 +52,7 @@ export default function NavbarProveedor({ user }) {
 
                     <Nav className="ms-auto">
                         <Nav.Link as={Link} to={`/inicio/${user?.id}`} className="px-3 py-2">Inicio</Nav.Link>
-                        <Nav.Link as={Link} to={`/inicioProveedor/${user?.id}`} className="px-3 py-2">Control de Tienda</Nav.Link>
+                        <Nav.Link as={Link} to={`/panel-control/${user?.id}`} className="px-3 py-2">Panel de Control</Nav.Link>
                         <Nav.Link as={Link} to={`/notificaciones/${user?.id}`} className="px-3 py-2">Notificaciones</Nav.Link>
                         <Nav.Link as={Link} to={`/mensajes/${user?.id}`} className="px-3 py-2">Mensajes</Nav.Link>
                         

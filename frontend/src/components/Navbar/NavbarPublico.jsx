@@ -47,8 +47,7 @@ export default function NavbarPublico() {
 
                     <Nav className="ms-auto">
                         <Nav.Link as={Link} to="/" className="px-3 py-2">Inicio</Nav.Link>
-                        <Nav.Link href="#" className="px-3 py-2">Menu</Nav.Link>
-                        <Nav.Link href="#" className="px-3 py-2">Notificaciones</Nav.Link>
+                        <Nav.Link as={Link} to="/restaurantes" className="px-3 py-2">Restaurantes</Nav.Link>
                         <Nav.Link as={Link} to="/carrito" className="px-3 py-2 position-relative">
                             Carrito
                             {cartItemCount > 0 && (
@@ -68,7 +67,7 @@ export default function NavbarPublico() {
                             </Dropdown.Menu>
                         </Dropdown>
                         
-                        <Nav.Link as={Link} to="/login" className="py-2">Mi cuenta</Nav.Link>
+                        <Nav.Link as={Link} to="/login" className="py-2">Iniciar Sesión</Nav.Link>
                     </Nav>
                 </Navbar.Collapse>
             </Container>

@@ -30,6 +30,24 @@ app.use(express.static('public'));
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
+// Middleware de logging HTTP en desarrollo (inactivo en tests)
+if (process.env.NODE_ENV !== 'test') {
+    app.use((req, res, next) => {
+        const start = Date.now();
+        res.on('finish', () => {
+            const duration = Date.now() - start;
+            let icon = '✅';
+            if (res.statusCode >= 500) {
+                icon = '❌';
+            } else if (res.statusCode >= 400) {
+                icon = '⚠️';
+            }
+            console.log(`${icon} [${req.method}] ${req.originalUrl} -> ${res.statusCode} (${duration}ms)`);
+        });
+        next();
+    });
+}
+
 // RUTAS API (JWT)
 app.use('/api/auth', authApiRoutes);
 app.use('/api/usuarios', usuariosApiRoutes);

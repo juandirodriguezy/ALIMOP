@@ -76,9 +76,9 @@ router.get('/alimentos/publico/proveedor/:idProveedor', async (req, res) => {
 });
 
 // ──────────────────────────────────────────────
-// GET /proveedor/:idProveedor — Alimentos de un proveedor (PRIVADO)
+// GET /proveedor/:idProveedor o /alimentos/proveedor/:idProveedor — Alimentos de un proveedor (PRIVADO)
 // ──────────────────────────────────────────────
-router.get('/proveedor/:idProveedor', verificarJWT, async (req, res) => {
+router.get(['/proveedor/:idProveedor', '/alimentos/proveedor/:idProveedor'], verificarJWT, async (req, res) => {
     try {
         const { idProveedor } = req.params;
 

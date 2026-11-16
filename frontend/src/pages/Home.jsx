@@ -68,7 +68,7 @@ export default function Home() {
                             <img src="./img/IconosBase/Panaderia1.JPG" alt="IconoPanaderia" className="img-fluid rounded" />
                         </div>
                         <div className="col-6 col-md-3">
-                            <Link to="/Restaurantes">
+                            <Link to="/restaurantes">
                                 <img src="./img/IconosBase/Restaurantes1.JPG" alt="IconoRestaurantes" className="img-fluid rounded" />
                             </Link>
                         </div>

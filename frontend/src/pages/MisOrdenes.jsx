@@ -85,7 +85,7 @@ export default function MisOrdenes() {
                                     : 'Aún no has realizado ninguna compra.'}
                             </p>
                             {!isProveedor && (
-                                <Link to="/Restaurantes" className="btn btn-primary mt-3">Explorar Restaurantes</Link>
+                                <Link to="/restaurantes" className="btn btn-primary mt-3">Explorar Restaurantes</Link>
                             )}
                         </div>
                     ) : (
@@ -167,8 +167,8 @@ export default function MisOrdenes() {
                     )}
 
                     <div className="mt-4">
-                        <Link to={isProveedor ? `/inicioProveedor/${id}` : `/inicio/${id}`} className="btn btn-outline-secondary">
-                            ⬅ Volver al Panel
+                        <Link to={isProveedor ? `/panel-control/${id}` : `/inicio/${id}`} className="btn btn-outline-secondary">
+                            ⬅ {isProveedor ? 'Volver al Panel de Control' : 'Volver al Inicio'}
                         </Link>
                     </div>
                 </div>

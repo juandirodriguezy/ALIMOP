@@ -75,7 +75,7 @@ export default function Checkout() {
             <div className="d-flex justify-content-center align-items-center min-vh-100 bg-light">
                 <div className="text-center">
                     <h3>Tu carrito está vacío</h3>
-                    <Button onClick={() => navigate('/Restaurantes')} variant="primary" className="mt-3">
+                    <Button onClick={() => navigate('/restaurantes')} variant="primary" className="mt-3">
                         Ver Restaurantes
                     </Button>
                 </div>

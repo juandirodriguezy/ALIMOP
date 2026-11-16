@@ -66,7 +66,7 @@ export default function Busqueda() {
                     <div className="alert alert-info text-center py-5">
                         <h4>No se encontraron alimentos que coincidan con "{query}".</h4>
                         <p>Intenta con otros términos como "Banano", "Pollo", etc.</p>
-                        <Button as={Link} to="/Restaurantes" variant="primary">Ver Restaurantes</Button>
+                        <Button as={Link} to="/restaurantes" variant="primary">Ver Restaurantes</Button>
                     </div>
                 ) : (
                     <Row className="g-4">
