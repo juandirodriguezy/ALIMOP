@@ -1,0 +1,79 @@
+services:
+  # ==========================================
+  # Base de Datos: PostgreSQL 18
+  # ==========================================
+  db:
+    image: postgres:18-alpine
+    container_name: alimop-postgres
+    env_file:
+      - backend/.env
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_DATABASE:-alimop}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./DB/ALIMOP_PostgreSQL.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./backend/database/migration_resenas.sql:/docker-entrypoint-initdb.d/02_resenas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_DATABASE:-alimop}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - alimop-network
+
+  # ==========================================
+  # Servidor Backend: Node.js 24 + Express
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: docker/Dockerfile
+    image: alimop-backend:24
+    container_name: alimop-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - backend/.env
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db
+      - DB_PORT=5432
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - alimop-network
+
+  # ==========================================
+  # Cliente Frontend: React + Vite + Nginx
+  # Levantar con: docker compose --profile full up
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: docker/Dockerfile
+    image: alimop-frontend:latest
+    container_name: alimop-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - alimop-network
+    profiles:
+      - full
+      - frontend
+
+volumes:
+  postgres_data:
+
+networks:
+  alimop-network:
+    driver: bridge
